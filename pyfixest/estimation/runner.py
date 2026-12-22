@@ -183,11 +183,7 @@ def _expand_specs(
     ]
 
 
-def run_estimation(
-    config: EstimationConfig,
-    *,
-    apply_retention: bool = True,
-) -> Feols | Fepois | Feiv | FixestMulti:
+def run_estimation(config: EstimationConfig) -> Feols | Fepois | Feiv | FixestMulti:
     """Fit every model in `config` and unwrap a single fitted model.
 
     Groups the model formulas, picks the estimator, prepares the data and
@@ -196,10 +192,9 @@ def run_estimation(
     single fitted model. An IV formula for an estimator without IV support
     raises `NotImplementedError` before the data is converted.
 
-    With `apply_retention`, each fitted model drops the state its `store_data`
-    and `lean` options omit as soon as it is fitted, so a multiple estimation
-    never holds every fitted model's full state at once. Estimation functions
-    keep the default; refits turn it off and get complete fitted models.
+    Each fitted model is constructed without the state its `store_data` and
+    `lean` options omit, so a multiple estimation never holds every fitted
+    model's full state at once.
     """
     plan = _plan_formulas(config)
     estimate = _resolve_estimator(
@@ -251,8 +246,6 @@ def run_estimation(
             raise
 
         for fit in fits:
-            if apply_retention:
-                fit._clear_attributes()
             model_name = fit.model.model_name
             if model_name in fixest.all_fitted_models:
                 duplicate_model_names.append(model_name)

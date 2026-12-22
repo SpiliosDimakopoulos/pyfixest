@@ -58,8 +58,8 @@ class EstimatorCallable(Protocol):
         preconditioners. `vcov` was parsed at the API boundary; the estimator
         rejects one it does not support before fitting.
 
-        The fitted models keep all their state; `run_estimation` applies
-        retention when its caller asks for it.
+        The fitted models are constructed without the state that the options of
+        `spec` omit.
         """
         ...
 
@@ -75,7 +75,8 @@ def _estimate_in_steps(
     """Construct `model_cls` and run its fit step by step.
 
     With `model_cls` bound, this is the `EstimatorCallable` of every estimator
-    that is not yet one function from its inputs to complete state.
+    that is not yet one function from its inputs to complete state. None is left
+    in `MODEL_REGISTRY`. The fits keep all their state, whatever their options say.
     """
     model_kwargs: dict[str, Any] = {
         "FixestFormula": spec.formula,
